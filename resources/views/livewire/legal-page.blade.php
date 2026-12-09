@@ -5,7 +5,7 @@
         <span class="text-brand-black">Información Legal</span>
     </nav>
 
-    <article class="bg-white rounded-3xl border border-brand-black/[0.06] p-8 sm:p-12 shadow-xs prose prose-sm max-w-none text-brand-black/80 leading-relaxed">
+    <article class="bg-white rounded-2xl sm:rounded-3xl border border-brand-black/[0.06] p-5 sm:p-12 shadow-xs prose prose-sm max-w-none text-brand-black/80 leading-relaxed">
         @if($page === 'cookies')
             <span class="text-[11px] font-bold tracking-[0.22em] text-brand-gold uppercase not-prose">Normativa</span>
             <h1 class="font-serif text-4xl font-bold text-brand-black mt-1 mb-2">Política de Cookies</h1>

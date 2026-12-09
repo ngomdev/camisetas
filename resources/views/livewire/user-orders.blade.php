@@ -22,11 +22,11 @@
         <div class="space-y-6">
             @foreach($orders as $order)
                 <article class="bg-white rounded-3xl border border-brand-black/[0.06] overflow-hidden shadow-xs hover:shadow-md transition-premium">
-                    <div class="bg-brand-ivory/80 px-6 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-brand-black/[0.06]">
-                        <div class="grid grid-cols-3 sm:flex sm:gap-10 gap-4 text-xs">
-                            <div>
+                    <div class="bg-brand-ivory/80 px-4 sm:px-6 py-4 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 border-b border-brand-black/[0.06]">
+                        <div class="grid grid-cols-2 sm:flex sm:gap-10 gap-3 text-xs">
+                            <div class="col-span-2 sm:col-span-1">
                                 <span class="text-brand-black/45 font-bold uppercase tracking-[0.14em] block text-[10px]">Pedido Nº</span>
-                                <span class="font-mono font-bold text-brand-black mt-0.5 block">{{ $order->order_number }}</span>
+                                <span class="font-mono font-bold text-brand-black mt-0.5 block break-all">{{ $order->order_number }}</span>
                             </div>
                             <div>
                                 <span class="text-brand-black/45 font-bold uppercase tracking-[0.14em] block text-[10px]">Fecha</span>

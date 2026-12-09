@@ -63,6 +63,20 @@
 
     body {
         font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    @media (max-width: 640px) {
+        input[type="text"],
+        input[type="email"],
+        input[type="tel"],
+        input[type="number"],
+        input[type="password"],
+        input[type="search"],
+        select,
+        textarea {
+            font-size: 16px !important;
+        }
     }
 }
 
@@ -159,6 +173,14 @@ select:focus[data-flux-control] {
         transform: scaleX(0);
         transform-origin: right;
         transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .safe-pb {
+        padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+    }
+
+    .safe-pt {
+        padding-top: env(safe-area-inset-top);
     }
 
     .editorial-underline:hover::after,

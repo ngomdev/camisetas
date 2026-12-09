@@ -21,7 +21,7 @@
                      :class="active === {{ $faq->id }} ? 'border-brand-gold/50 shadow-md' : 'border-brand-black/[0.06]'">
                     <button type="button"
                             @click="active = (active === {{ $faq->id }} ? null : {{ $faq->id }})"
-                            class="w-full flex items-center justify-between p-6 text-left font-bold text-sm sm:text-base text-brand-black hover:text-brand-gold focus:outline-hidden transition-colors cursor-pointer">
+                            class="w-full flex items-center justify-between gap-3 p-4 sm:p-6 text-left font-bold text-sm sm:text-base text-brand-black hover:text-brand-gold focus:outline-hidden transition-colors cursor-pointer">
                         <span>{{ $faq->question }}</span>
                         <span class="ml-4 flex-none w-8 h-8 rounded-full bg-brand-ivory flex items-center justify-center text-brand-gold transition-transform duration-300"
                               :class="active === {{ $faq->id }} ? 'rotate-180 bg-brand-black' : ''">

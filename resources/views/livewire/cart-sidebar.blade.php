@@ -6,7 +6,7 @@
 <div class="h-full flex flex-col bg-brand-black text-white shadow-2xl border-l border-white/10">
 
     <!-- Header -->
-    <div class="px-6 py-5 border-b border-white/10 flex items-center justify-between">
+    <div class="px-4 sm:px-6 py-4 sm:py-5 border-b border-white/10 flex items-center justify-between safe-pt">
         <div>
             <h2 class="font-serif text-xl font-bold tracking-wide text-white flex items-center gap-2.5">
                 Tu Bolsa
@@ -16,7 +16,7 @@
             </h2>
             <p class="text-[11px] text-white/45 mt-0.5">Envío urgente desde España en 24/48h</p>
         </div>
-        <button type="button" @click="cartOpen = false" class="p-2 rounded-full text-white/50 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer" aria-label="Cerrar carrito">
+        <button type="button" @click="cartOpen = false" class="w-10 h-10 rounded-full flex items-center justify-center text-white/60 hover:text-white active:bg-white/10 transition-colors cursor-pointer" aria-label="Cerrar carrito">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
             </svg>
@@ -25,7 +25,7 @@
 
     <!-- Free Shipping Conversion Progress Bar -->
     @if(count($items) > 0)
-        <div class="px-6 py-3.5 bg-white/[0.03] border-b border-white/[0.07]">
+        <div class="px-4 sm:px-6 py-3 bg-white/[0.03] border-b border-white/[0.07]">
             @if($totals['remaining_for_free_shipping'] <= 0)
                 <div class="flex items-center gap-2 text-xs text-emerald-400 font-medium">
                     <svg class="w-4 h-4 flex-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -47,19 +47,19 @@
 
     <!-- Stock Feedback Alert -->
     @if($stockWarning)
-        <div class="mx-6 mt-4 px-3.5 py-2.5 rounded-xl bg-brand-promo/15 border border-brand-promo/30 text-xs text-red-300">
+        <div class="mx-4 sm:mx-6 mt-3 px-3.5 py-2.5 rounded-xl bg-brand-promo/15 border border-brand-promo/30 text-xs text-red-300">
             {{ $stockWarning }}
         </div>
     @endif
 
     <!-- Cart Items List -->
-    <div class="flex-1 overflow-y-auto px-6 py-5 space-y-5">
+    <div class="flex-1 overflow-y-auto px-4 sm:px-6 py-4 sm:py-5 space-y-4 sm:space-y-5">
         @if(count($items) > 0)
             @foreach($items as $key => $item)
-                <div class="flex gap-4 pb-5 border-b border-white/[0.07] last:border-b-0">
+                <div class="flex gap-3.5 sm:gap-4 pb-4 sm:pb-5 border-b border-white/[0.07] last:border-b-0">
                     <!-- Studio Thumbnail -->
                     <a href="{{ route('product', ['slug' => $item['slug']]) }}" @click="cartOpen = false"
-                       class="w-20 h-24 studio-frame rounded-xl overflow-hidden flex-none border border-white/10">
+                       class="w-18 h-22 sm:w-20 sm:h-24 studio-frame rounded-xl overflow-hidden flex-none border border-white/10">
                         <img src="{{ $item['cover_image'] }}" alt="{{ $item['name'] }}" class="w-full h-full object-cover">
                     </a>
 
@@ -67,11 +67,11 @@
                     <div class="flex-1 min-w-0 flex flex-col justify-between">
                         <div>
                             <div class="flex items-start justify-between gap-2">
-                                <h4 class="text-sm font-semibold text-white leading-snug line-clamp-2 hover:text-brand-gold transition-colors">
+                                <h4 class="text-xs sm:text-sm font-semibold text-white leading-snug line-clamp-2 hover:text-brand-gold transition-colors">
                                     <a href="{{ route('product', ['slug' => $item['slug']]) }}" @click="cartOpen = false">{{ $item['name'] }}</a>
                                 </h4>
                                 <button type="button" wire:click="remove('{{ $key }}')"
-                                        class="p-1 text-white/35 hover:text-red-400 transition-colors flex-none cursor-pointer"
+                                        class="p-1.5 -mr-1 text-white/40 hover:text-red-400 transition-colors flex-none cursor-pointer"
                                         aria-label="Eliminar artículo">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/>
@@ -79,26 +79,26 @@
                                 </button>
                             </div>
 
-                            <div class="flex items-center gap-3 mt-1.5 text-xs text-white/55">
+                            <div class="flex flex-wrap items-center gap-2 mt-1.5 text-xs text-white/55">
                                 <span class="px-2 py-0.5 rounded bg-white/[0.06] border border-white/10 text-white font-semibold text-[10px]">
                                     Talla {{ $item['size'] }}
                                 </span>
                                 @if($item['custom_name'] || $item['custom_number'])
-                                    <span class="px-2 py-0.5 rounded bg-brand-gold/15 border border-brand-gold/25 text-brand-gold font-semibold text-[10px] truncate">
+                                    <span class="px-2 py-0.5 rounded bg-brand-gold/15 border border-brand-gold/25 text-brand-gold font-semibold text-[10px] truncate max-w-[160px]">
                                         {{ $item['custom_name'] ?? '' }}{{ ($item['custom_name'] && $item['custom_number']) ? ' #' : ($item['custom_number'] ? '#' : '') }}{{ $item['custom_number'] ?? '' }}
                                     </span>
                                 @endif
                             </div>
                         </div>
 
-                        <!-- Stepper & Line Total -->
+                        <!-- Touch-Friendly Stepper & Line Total -->
                         <div class="flex items-center justify-between mt-3">
-                            <div class="inline-flex items-center border border-white/12 rounded-lg overflow-hidden bg-white/[0.04]">
+                            <div class="inline-flex items-center border border-white/12 rounded-xl overflow-hidden bg-white/[0.04]">
                                 <button type="button" wire:click="decrement('{{ $key }}')"
-                                        class="w-7 h-7 flex items-center justify-center text-white/70 hover:text-white hover:bg-white/10 text-sm transition-colors cursor-pointer">−</button>
+                                        class="w-9 h-9 sm:w-8 sm:h-8 flex items-center justify-center text-white/75 hover:text-white active:bg-white/15 text-base transition-colors cursor-pointer">−</button>
                                 <span class="w-8 text-center text-xs font-bold tabular-nums">{{ $item['quantity'] }}</span>
                                 <button type="button" wire:click="increment('{{ $key }}')"
-                                        class="w-7 h-7 flex items-center justify-center text-white/70 hover:text-white hover:bg-white/10 text-sm transition-colors cursor-pointer">+</button>
+                                        class="w-9 h-9 sm:w-8 sm:h-8 flex items-center justify-center text-white/75 hover:text-white active:bg-white/15 text-base transition-colors cursor-pointer">+</button>
                             </div>
 
                             <span class="font-serif text-base font-bold text-white tabular-nums">
@@ -120,7 +120,7 @@
                     Descubre las nuevas equipaciones 2025/2026 con personalización oficial y envío en 24/48h.
                 </p>
                 <a href="{{ route('catalog') }}" @click="cartOpen = false"
-                   class="mt-6 px-7 py-3 bg-brand-gold hover:bg-brand-gold-light text-brand-black font-bold text-xs uppercase tracking-[0.16em] rounded-full transition-premium">
+                   class="mt-6 px-7 py-3.5 bg-brand-gold hover:bg-brand-gold-light text-brand-black font-bold text-xs uppercase tracking-[0.16em] rounded-full transition-premium">
                     Explorar Catálogo
                 </a>
             </div>
@@ -129,7 +129,7 @@
 
     <!-- Cart Summary Footer -->
     @if(count($items) > 0)
-        <div class="p-6 border-t border-white/10 bg-brand-charcoal space-y-4">
+        <div class="p-4 sm:p-6 border-t border-white/10 bg-brand-charcoal space-y-3.5 sm:space-y-4 safe-pb">
             <!-- Promo Code -->
             <div>
                 @if($totals['coupon'])
@@ -140,14 +140,14 @@
                             </svg>
                             {{ $totals['coupon']['code'] }} (-{{ $totals['coupon']['percent'] }}%)
                         </span>
-                        <button type="button" wire:click="removeCoupon" class="text-white/60 hover:text-white font-bold cursor-pointer" aria-label="Quitar cupón">×</button>
+                        <button type="button" wire:click="removeCoupon" class="p-1 text-white/60 hover:text-white font-bold cursor-pointer" aria-label="Quitar cupón">×</button>
                     </div>
                 @else
                     <form wire:submit.prevent="applyCoupon" class="flex gap-2">
-                        <input type="text" wire:model="couponCode" placeholder="Código promocional (ej. ORO10)"
-                               class="flex-1 bg-brand-black border border-white/12 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-white/35 uppercase tracking-wider focus:outline-hidden focus:border-brand-gold">
+                        <input type="text" wire:model="couponCode" placeholder="Código (ej. ORO10)"
+                               class="flex-1 min-w-0 bg-brand-black border border-white/12 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-white/35 uppercase tracking-wider focus:outline-hidden focus:border-brand-gold">
                         <button type="submit"
-                                class="px-4 py-2.5 bg-white/10 hover:bg-brand-gold text-white hover:text-brand-black font-bold text-xs uppercase tracking-wider rounded-xl transition-colors cursor-pointer">
+                                class="px-4 py-2.5 bg-white/10 hover:bg-brand-gold text-white hover:text-brand-black font-bold text-xs uppercase tracking-wider rounded-xl transition-colors cursor-pointer flex-none">
                             Aplicar
                         </button>
                     </form>
@@ -158,7 +158,7 @@
             </div>
 
             <!-- Totals -->
-            <div class="space-y-2 text-xs text-white/70 tabular-nums pt-1">
+            <div class="space-y-1.5 sm:space-y-2 text-xs text-white/70 tabular-nums">
                 <div class="flex justify-between">
                     <span>Subtotal</span>
                     <span class="text-white">€{{ number_format($totals['subtotal'], 2, ',', '.') }}</span>
@@ -180,15 +180,15 @@
                     @endif
                 </div>
 
-                <div class="flex justify-between items-baseline text-sm font-bold text-white border-t border-white/10 pt-3 mt-2">
-                    <span class="uppercase tracking-[0.14em] text-xs text-white/60">Total IVA inc.</span>
+                <div class="flex justify-between items-baseline text-sm font-bold text-white border-t border-white/10 pt-2.5 mt-1.5">
+                    <span class="uppercase tracking-[0.14em] text-[11px] text-white/60">Total IVA inc.</span>
                     <span class="font-serif text-2xl text-brand-gold">€{{ number_format($totals['total'], 2, ',', '.') }}</span>
                 </div>
             </div>
 
             <!-- Checkout CTA -->
             <a href="{{ route('checkout') }}" @click="cartOpen = false"
-               class="w-full flex items-center justify-center gap-2 py-4 bg-brand-gold hover:bg-brand-gold-light text-brand-black font-bold text-xs uppercase tracking-[0.18em] rounded-xl transition-premium shadow-lg shadow-brand-gold/15">
+               class="w-full flex items-center justify-center gap-2 py-3.5 sm:py-4 bg-brand-gold hover:bg-brand-gold-light text-brand-black font-bold text-xs uppercase tracking-[0.18em] rounded-xl transition-premium shadow-lg shadow-brand-gold/15">
                 Finalizar Compra Segura
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/>
