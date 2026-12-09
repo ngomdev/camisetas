@@ -1,18 +1,21 @@
 <div>
-    <form wire:submit.prevent="subscribe" class="flex flex-col gap-2">
-        <div class="flex">
-            <input type="email" wire:model="email" placeholder="Tu correo electrónico" 
-                   class="flex-1 px-4 py-2.5 bg-white/5 border border-white/10 rounded-l-md text-white text-sm focus:outline-hidden focus:border-brand-gold focus:ring-1 focus:ring-brand-gold" required>
-            <button type="submit" 
-                    class="px-4 py-2.5 bg-brand-gold hover:bg-brand-gold/90 text-brand-black font-semibold text-sm rounded-r-md transition-colors duration-300">
-                Suscribir
+    <form wire:submit.prevent="subscribe" class="space-y-2.5">
+        <div class="flex rounded-xl overflow-hidden border border-white/15 bg-white/[0.04] focus-within:border-brand-gold transition-colors">
+            <input type="email"
+                   wire:model="email"
+                   placeholder="tu@email.com"
+                   class="flex-1 min-w-0 px-4 py-3 bg-transparent text-white placeholder-white/40 text-sm focus:outline-hidden"
+                   required>
+            <button type="submit"
+                    class="px-5 py-3 bg-brand-gold hover:bg-brand-gold-light text-brand-black font-bold text-xs uppercase tracking-[0.14em] transition-colors cursor-pointer">
+                Unirme
             </button>
         </div>
-        @error('email') 
-            <span class="text-xs text-brand-promo font-medium">{{ $message }}</span> 
+        @error('email')
+            <p class="text-xs text-red-400 font-medium">{{ $message }}</p>
         @enderror
-        @if($successMessage) 
-            <span class="text-xs text-brand-success font-medium">{{ $successMessage }}</span> 
+        @if($successMessage)
+            <p class="text-xs text-emerald-400 font-medium">{{ $successMessage }}</p>
         @endif
     </form>
 </div>

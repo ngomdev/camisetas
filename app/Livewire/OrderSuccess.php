@@ -11,7 +11,7 @@ class OrderSuccess extends Component
 
     public function mount(string $order_number)
     {
-        $this->order = Order::where('order_number', $order_number)->firstOrFail();
+        $this->order = Order::with('items.product')->where('order_number', $order_number)->firstOrFail();
     }
 
     public function render()

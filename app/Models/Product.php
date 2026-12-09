@@ -68,6 +68,46 @@ class Product extends Model
 
     public function getTotalStockAttribute(): int
     {
-        return $this->sizes()->sum('stock');
+        if ($this->relationLoaded('sizes')) {
+            return (int) $this->sizes->sum('stock');
+        }
+
+        return (int) $this->sizes()->sum('stock');
+    }
+
+    /**
+     * Safely return gallery images regardless of whether stored as array or double-encoded JSON string.
+     *
+     * @return array<int, string>
+     */
+    public function getGalleryImagesAttribute(): array
+    {
+        $raw = $this->images;
+
+        if (is_string($raw)) {
+            $decoded = json_decode($raw, true);
+            $raw = is_array($decoded) ? $decoded : [];
+        }
+
+        $images = is_array($raw) ? array_values(array_filter($raw, fn ($img) => is_string($img) && $img !== '')) : [];
+
+        if (empty($images) && $this->cover_image) {
+            return [$this->cover_image];
+        }
+
+        if ($this->cover_image && ! in_array($this->cover_image, $images, true)) {
+            array_unshift($images, $this->cover_image);
+        }
+
+        return $images;
+    }
+
+    public function getDiscountPercentageAttribute(): ?int
+    {
+        if (! $this->compare_at_price || (float) $this->compare_at_price <= (float) $this->price) {
+            return null;
+        }
+
+        return (int) round((((float) $this->compare_at_price - (float) $this->price) / (float) $this->compare_at_price) * 100);
     }
 }

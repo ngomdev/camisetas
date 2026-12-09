@@ -5,18 +5,23 @@ namespace App\Livewire;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Services\CartService;
-use Livewire\Component;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Stripe\Stripe;
+use Livewire\Component;
 use Stripe\Checkout\Session as StripeSession;
 use Stripe\Coupon as StripeCoupon;
+use Stripe\Stripe;
 
 class Checkout extends Component
 {
     public string $shipping_name = '';
+
     public string $shipping_address = '';
+
     public string $shipping_city = '';
+
     public string $shipping_postal_code = '';
+
     public string $shipping_phone = '';
 
     public function mount()
@@ -49,35 +54,51 @@ class Checkout extends Component
         $cart = app(CartService::class);
         $cartItems = $cart->get();
 
-        // 1. Crear el Pedido en estado Pendiente
-        $order = Order::create([
-            'user_id' => auth()->id(),
-            'order_number' => 'PED-' . strtoupper(Str::random(10)),
-            'status' => 'pending',
-            'total_amount' => $cart->getTotal(),
-            'shipping_name' => $this->shipping_name,
-            'shipping_address' => $this->shipping_address,
-            'shipping_city' => $this->shipping_city,
-            'shipping_postal_code' => $this->shipping_postal_code,
-            'shipping_phone' => $this->shipping_phone,
-            'shipping_cost' => $cart->getShippingCost(),
-            'coupon_code' => $cart->getCoupon() ? $cart->getCoupon()['code'] : null,
-        ]);
-
-        // 2. Crear los ítems del pedido
-        foreach ($cartItems as $item) {
-            OrderItem::create([
-                'order_id' => $order->id,
-                'product_id' => $item['product_id'],
-                'size' => $item['size'],
-                'quantity' => $item['quantity'],
-                'price' => $item['price'],
-                'custom_name' => $item['custom_name'],
-                'custom_number' => $item['custom_number'],
-            ]);
+        if (empty($cartItems)) {
+            return redirect()->route('catalog');
         }
 
-        // 3. Crear Sesión de Stripe Checkout
+        // Verify live stock before initiating checkout
+        $stockErrors = $cart->validateStock();
+        if (! empty($stockErrors)) {
+            $this->addError('stripe', implode(' ', $stockErrors));
+
+            return null;
+        }
+
+        // 1. Create pending Order + OrderItems atomically
+        $order = DB::transaction(function () use ($cart, $cartItems) {
+            $order = Order::create([
+                'user_id' => auth()->id(),
+                'order_number' => 'PED-' . strtoupper(Str::random(10)),
+                'status' => 'pending',
+                'total_amount' => $cart->getTotal(),
+                'shipping_name' => $this->shipping_name,
+                'shipping_address' => $this->shipping_address,
+                'shipping_city' => $this->shipping_city,
+                'shipping_postal_code' => $this->shipping_postal_code,
+                'shipping_country' => 'España',
+                'shipping_phone' => $this->shipping_phone,
+                'shipping_cost' => $cart->getShippingCost(),
+                'coupon_code' => $cart->getCoupon() ? $cart->getCoupon()['code'] : null,
+            ]);
+
+            foreach ($cartItems as $item) {
+                OrderItem::create([
+                    'order_id' => $order->id,
+                    'product_id' => $item['product_id'],
+                    'size' => $item['size'],
+                    'quantity' => $item['quantity'],
+                    'price' => $item['price'],
+                    'custom_name' => $item['custom_name'],
+                    'custom_number' => $item['custom_number'],
+                ]);
+            }
+
+            return $order;
+        });
+
+        // 2. Create Stripe Checkout Session (keep cart intact until payment succeeds)
         try {
             Stripe::setApiKey(config('services.stripe.secret'));
 
@@ -85,7 +106,7 @@ class Checkout extends Component
             foreach ($cartItems as $item) {
                 $description = 'Talla: ' . $item['size'];
                 if ($item['custom_name'] || $item['custom_number']) {
-                    $description .= ' | Personalización: ' . ($item['custom_name'] ?: '-') . ' (' . ($item['custom_number'] ?: '-') . ')';
+                    $description .= ' | Flocado: ' . ($item['custom_name'] ?: '-') . ' (' . ($item['custom_number'] ?: '-') . ')';
                 }
 
                 $lineItems[] = [
@@ -95,30 +116,31 @@ class Checkout extends Component
                             'name' => $item['name'],
                             'description' => $description,
                         ],
-                        'unit_amount' => (int) ($item['price'] * 100), // En céntimos
+                        'unit_amount' => (int) round($item['price'] * 100),
                     ],
                     'quantity' => $item['quantity'],
                 ];
             }
 
-            // Añadir gastos de envío
             $shippingCost = $cart->getShippingCost();
-            if ($shippingCost > 0) {
-                $lineItems[] = [
-                    'price_data' => [
-                        'currency' => 'eur',
-                        'product_data' => [
-                            'name' => 'Gastos de Envío Express (España Peninsular)',
-                        ],
-                        'unit_amount' => (int) ($shippingCost * 100),
-                    ],
-                    'quantity' => 1,
-                ];
-            }
 
             $sessionParams = [
                 'payment_method_types' => ['card'],
                 'line_items' => $lineItems,
+                'shipping_options' => [
+                    [
+                        'shipping_rate_data' => [
+                            'type' => 'fixed_amount',
+                            'fixed_amount' => [
+                                'amount' => (int) round($shippingCost * 100),
+                                'currency' => 'eur',
+                            ],
+                            'display_name' => $shippingCost <= 0
+                                ? 'Envío Express Gratis (24/48h)'
+                                : 'Envío Express España Peninsular (24/48h)',
+                        ],
+                    ],
+                ],
                 'mode' => 'payment',
                 'success_url' => route('stripe.success') . '?session_id={CHECKOUT_SESSION_ID}',
                 'cancel_url' => route('stripe.cancel') . '?order_number=' . $order->order_number,
@@ -128,40 +150,35 @@ class Checkout extends Component
                 ],
             ];
 
-            // Aplicar descuento por cupón si existe en la sesión
+            // Coupon discounts products only (shipping is passed via shipping_options)
             if ($coupon = $cart->getCoupon()) {
-                try {
-                    $stripeCoupon = StripeCoupon::create([
-                        'percent_off' => $coupon['percent'],
-                        'duration' => 'once',
-                    ]);
-                    $sessionParams['discounts'] = [
-                        ['coupon' => $stripeCoupon->id]
-                    ];
-                } catch (\Exception $e) {
-                    // Si el cupón de Stripe falla, continuamos sin él (el precio unitario ya incluye el descuento)
-                }
+                $stripeCoupon = StripeCoupon::create([
+                    'percent_off' => $coupon['percent'],
+                    'duration' => 'once',
+                    'name' => 'Cupón ' . $coupon['code'],
+                ]);
+                $sessionParams['discounts'] = [
+                    ['coupon' => $stripeCoupon->id],
+                ];
             }
 
             $session = StripeSession::create($sessionParams);
-
-            // Actualizar Stripe Session ID del pedido
             $order->update(['stripe_session_id' => $session->id]);
-
-            // Vaciar el carrito en local ya que se procede al pago en Stripe
-            $cart->clear();
-            $this->dispatch('cart-updated');
 
             return redirect($session->url);
 
         } catch (\Exception $e) {
-            $this->addError('stripe', 'Error al comunicar con la pasarela de Stripe: ' . $e->getMessage());
+            $order->update(['status' => 'cancelled']);
+            $this->addError('stripe', 'No pudimos conectar con Stripe en este momento. Verifica la configuración o inténtalo de nuevo.');
+
+            return null;
         }
     }
 
     public function render()
     {
         $cart = app(CartService::class);
+
         return view('livewire.checkout', [
             'cartItems' => $cart->get(),
             'subtotal' => $cart->getSubtotal(),
@@ -169,6 +186,8 @@ class Checkout extends Component
             'shipping' => $cart->getShippingCost(),
             'total' => $cart->getTotal(),
             'coupon' => $cart->getCoupon(),
-        ])->layout('layouts.store');
+        ])->layout('layouts.store', [
+            'title' => 'Finalizar Compra Segura - Camisetas de Fútbol',
+        ]);
     }
 }

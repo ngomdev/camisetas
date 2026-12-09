@@ -1,59 +1,53 @@
-<div class="max-w-3xl mx-auto px-4 py-16 text-center space-y-8">
-    
-    <!-- Success Badge icon -->
-    <div class="w-20 h-20 bg-brand-success/10 border border-brand-success/20 rounded-full flex items-center justify-center mx-auto text-brand-success">
+<div class="max-w-3xl mx-auto px-4 sm:px-6 text-center space-y-8">
+
+    <div class="w-20 h-20 bg-emerald-50 border border-emerald-200 rounded-full flex items-center justify-center mx-auto text-emerald-600">
         <svg class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
         </svg>
     </div>
 
-    <!-- Title & Thank you -->
-    <div class="space-y-2">
-        <span class="text-xs font-semibold tracking-wider text-brand-gold uppercase">Pago Completado</span>
-        <h1 class="font-serif text-4xl font-bold text-brand-black">¡Muchas gracias por tu compra!</h1>
-        <p class="text-sm text-brand-black/60 font-light max-w-md mx-auto leading-relaxed">
-            Tu pago se ha procesado correctamente. Hemos recibido tu pedido y nuestro equipo en España ya está preparando tu paquete.
+    <div class="space-y-2.5">
+        <span class="text-[11px] font-bold tracking-[0.24em] text-brand-gold uppercase">Pedido Confirmado</span>
+        <h1 class="font-serif text-4xl sm:text-5xl font-bold text-brand-black">¡Gracias por tu compra!</h1>
+        <p class="text-sm text-brand-black/60 max-w-md mx-auto leading-relaxed">
+            Hemos recibido tu pago correctamente. Nuestro equipo en Madrid ya está preparando tu equipación para el envío Express 24/48h.
         </p>
     </div>
 
-    <!-- Order Details summary -->
-    <div class="bg-white p-6 sm:p-8 rounded-3xl border border-brand-black/5 shadow-xs text-left space-y-6">
-        
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-brand-black/5 pb-4 gap-2">
+    <div class="bg-white p-6 sm:p-9 rounded-3xl border border-brand-black/[0.06] shadow-[0_6px_28px_rgba(9,9,11,0.04)] text-left space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-brand-black/[0.07] pb-5 gap-4">
             <div>
-                <span class="text-[10px] font-bold text-brand-black/40 uppercase tracking-wider">Número de Pedido</span>
-                <p class="text-base font-bold text-brand-black">{{ $order->order_number }}</p>
+                <span class="text-[10px] font-bold text-brand-black/45 uppercase tracking-[0.18em]">Número de Pedido</span>
+                <p class="text-lg font-mono font-bold text-brand-black mt-0.5">{{ $order->order_number }}</p>
             </div>
-            <div>
-                <span class="text-[10px] font-bold text-brand-black/40 uppercase tracking-wider">Fecha del Pedido</span>
-                <p class="text-sm text-brand-black/70">{{ $order->created_at->format('d/m/Y H:i') }}</p>
+            <div class="sm:text-right">
+                <span class="text-[10px] font-bold text-brand-black/45 uppercase tracking-[0.18em]">Fecha</span>
+                <p class="text-sm font-medium text-brand-black/75 mt-0.5">{{ $order->created_at->format('d/m/Y · H:i') }}</p>
             </div>
         </div>
 
-        <!-- Items -->
         <div class="space-y-4">
-            <h3 class="text-xs font-bold text-brand-black uppercase tracking-wider">Artículos Comprados</h3>
-            
-            <div class="divide-y divide-brand-black/5">
+            <h3 class="text-[10px] font-bold text-brand-black/50 uppercase tracking-[0.18em]">Artículos Adquiridos</h3>
+            <div class="divide-y divide-brand-black/[0.06]">
                 @foreach($order->items as $item)
-                    <div class="flex gap-4 py-3 first:pt-0">
-                        <div class="w-12 h-12 bg-brand-light-grey rounded-lg overflow-hidden flex-none p-1 flex items-center justify-center">
-                            <img src="{{ $item->product->cover_image }}" alt="{{ $item->product->name }}" class="max-h-full max-w-full object-contain">
+                    <div class="flex gap-4 py-3.5 first:pt-0">
+                        <div class="w-14 h-16 studio-frame rounded-xl overflow-hidden flex-none">
+                            <img src="{{ $item->product->cover_image }}" alt="{{ $item->product->name }}" class="w-full h-full object-cover">
                         </div>
 
                         <div class="flex-1 min-w-0">
-                            <h4 class="text-xs font-semibold truncate text-brand-black">{{ $item->product->name }}</h4>
-                            <div class="text-[10px] text-brand-black/50">
-                                <span>Talla: {{ $item->size }}</span> · <span>Cantidad: {{ $item->quantity }}</span>
-                            </div>
+                            <h4 class="text-sm font-semibold text-brand-black truncate">{{ $item->product->name }}</h4>
+                            <p class="text-xs text-brand-black/55 mt-0.5">
+                                Talla <strong>{{ $item->size }}</strong> · Cantidad: {{ $item->quantity }}
+                            </p>
                             @if($item->custom_name || $item->custom_number)
-                                <div class="text-[9px] bg-brand-gold/10 text-brand-gold border border-brand-gold/20 px-1.5 py-0.5 rounded-xs mt-1 w-fit">
-                                    Flocado: {{ $item->custom_name ?? '-' }} ({{ $item->custom_number ?? '-' }})
-                                </div>
+                                <span class="inline-block text-[10px] bg-brand-gold/12 text-brand-gold border border-brand-gold/25 px-2 py-0.5 rounded mt-1 font-semibold">
+                                    Flocado: {{ $item->custom_name ?? '-' }} #{{ $item->custom_number ?? '-' }}
+                                </span>
                             @endif
                         </div>
 
-                        <div class="text-xs font-bold text-brand-black flex-none">
+                        <div class="font-serif text-base font-bold text-brand-black tabular-nums flex-none">
                             €{{ number_format($item->price * $item->quantity, 2, ',', '.') }}
                         </div>
                     </div>
@@ -61,45 +55,49 @@
             </div>
         </div>
 
-        <!-- Address & Total -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 border-t border-brand-black/5 pt-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 border-t border-brand-black/[0.07] pt-6">
             <div class="text-xs text-brand-black/75 space-y-1">
-                <h4 class="font-bold text-brand-black uppercase tracking-wider text-[10px] mb-2">Enviar a:</h4>
-                <p class="font-semibold">{{ $order->shipping_name }}</p>
+                <h4 class="font-bold text-brand-black uppercase tracking-[0.18em] text-[10px] mb-2">Enviar a</h4>
+                <p class="font-bold text-sm text-brand-black">{{ $order->shipping_name }}</p>
                 <p>{{ $order->shipping_address }}</p>
-                <p>{{ $order->shipping_postal_code }} - {{ $order->shipping_city }}</p>
-                <p>{{ $order->shipping_country }}</p>
+                <p>{{ $order->shipping_postal_code }} · {{ $order->shipping_city }}</p>
+                <p>{{ $order->shipping_country ?: 'España' }}</p>
                 @if($order->shipping_phone) <p>Tel: {{ $order->shipping_phone }}</p> @endif
             </div>
 
-            <div class="bg-brand-light-grey p-4 rounded-2xl flex flex-col justify-center space-y-2 text-xs text-brand-black/80">
+            <div class="bg-brand-ivory p-5 rounded-2xl flex flex-col justify-center space-y-2 text-xs text-brand-black/75 tabular-nums">
                 <div class="flex justify-between">
-                    <span>Costo de Envío:</span>
+                    <span>Envío Express</span>
                     @if($order->shipping_cost <= 0)
-                        <span class="text-brand-success font-medium">Gratis</span>
+                        <span class="text-emerald-700 font-bold">GRATIS</span>
                     @else
-                        <span>€{{ number_format($order->shipping_cost, 2, ',', '.') }}</span>
+                        <span>€{{ number_format((float) $order->shipping_cost, 2, ',', '.') }}</span>
                     @endif
                 </div>
-                <div class="flex justify-between text-sm font-bold text-brand-black border-t border-brand-black/5 pt-2 mt-2">
-                    <span>Total pagado:</span>
-                    <span class="text-brand-gold text-base font-serif">€{{ number_format($order->total_amount, 2, ',', '.') }}</span>
+                <div class="flex justify-between items-baseline border-t border-brand-black/[0.08] pt-3 mt-1">
+                    <span class="font-bold uppercase tracking-wider text-[11px]">Total Pagado</span>
+                    <span class="font-serif text-2xl font-bold text-brand-black">€{{ number_format((float) $order->total_amount, 2, ',', '.') }}</span>
                 </div>
             </div>
         </div>
-
     </div>
 
-    <!-- Actions -->
-    <div class="flex flex-col sm:flex-row gap-4 justify-center">
-        <a href="{{ route('catalog') }}" 
-           class="px-8 py-3.5 bg-brand-black hover:bg-brand-gold hover:text-brand-black text-white font-semibold text-sm rounded-xl transition-all duration-300">
-            Seguir Comprando
+    <div class="flex flex-wrap gap-3 justify-center">
+        @auth
+            @if($order->user_id === auth()->id() || auth()->user()->isAdmin())
+                <a href="{{ route('invoice.pdf', ['order_number' => $order->order_number]) }}" target="_blank"
+                   class="inline-flex items-center gap-2 px-7 py-3.5 bg-brand-gold hover:bg-brand-gold-light text-brand-black font-bold text-xs uppercase tracking-[0.16em] rounded-full transition-premium">
+                    Descargar Factura PDF
+                </a>
+            @endif
+        @endauth
+        <a href="{{ route('catalog') }}"
+           class="px-7 py-3.5 bg-brand-black hover:bg-brand-charcoal text-white font-bold text-xs uppercase tracking-[0.16em] rounded-full transition-premium">
+            Seguir Explorando
         </a>
-        <a href="{{ route('home') }}" 
-           class="px-8 py-3.5 bg-brand-light-grey hover:bg-brand-black/5 border border-brand-black/10 text-brand-black font-semibold text-sm rounded-xl transition-all duration-300">
+        <a href="{{ route('home') }}"
+           class="px-7 py-3.5 bg-white hover:bg-brand-stone border border-brand-black/12 text-brand-black font-bold text-xs uppercase tracking-[0.16em] rounded-full transition-premium">
             Ir al Inicio
         </a>
     </div>
-
 </div>
